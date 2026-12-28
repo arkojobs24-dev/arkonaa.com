@@ -29,7 +29,6 @@
   #hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 0 48px; overflow: hidden; }
   .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 70% 50%, rgba(59,79,228,0.06) 0%, transparent 70%), radial-gradient(ellipse 40% 60% at 20% 80%, rgba(59,79,228,0.04) 0%, transparent 60%); }
   .hero-lines { position: absolute; inset: 0; overflow: hidden; }
-  .hero-lines::before { content: ''; position: absolute; top: 0; right: 24%; width: 1px; height: 100%; background: linear-gradient(to bottom, transparent, var(--gold-dim), transparent); opacity: 0.3; }
   .hero-content { position: relative; z-index: 2; max-width: 900px; }
   .hero-eyebrow { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.35em; color: var(--gold); text-transform: uppercase; margin-bottom: 32px; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
   .hero-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(80px, 13vw, 160px); font-weight: 300; line-height: 0.88; letter-spacing: -0.02em; opacity: 0; animation: fadeUp 0.9s 0.35s forwards; }
@@ -114,7 +113,7 @@
   .contact-link:hover { background: var(--surface); padding-left: 44px; }
   .contact-link:hover .link-arrow { color: var(--gold); transform: translate(4px, -4px); }
   .link-platform { font-size: 10px; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 4px; }
-  .link-handle { font-size: 18px; font-family: 'Cormorant Garamond', serif; }
+  .link-handle { font-size: 20px; font-family: 'Archivo', sans-serif; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
   .link-arrow { font-size: 20px; color: var(--muted); transition: all 0.3s; }
   .form-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; margin-bottom: 40px; }
   .form-group { margin-bottom: 20px; }
@@ -236,12 +235,164 @@
 }
 
 </style>
+<style id="hero-title-anim">
+/* ARKONA FACTORY: letters come into focus from the centre, then a slow light passes over them */
+.hero-name{ position:relative; opacity:1; animation:heroPush 3.4s cubic-bezier(.16,1,.3,1) both; }
+.hero-name::before{ content:''; position:absolute; z-index:-1; inset:-45% -20%; pointer-events:none; background:radial-gradient(ellipse 50% 50% at 50% 55%, rgba(59,79,228,.30), rgba(59,79,228,.08) 50%, transparent 72%); opacity:0; animation:heroGlow 4.5s .3s ease-out forwards; }
+.hero-line{ display:block; width:max-content; margin:0 auto; position:relative; white-space:nowrap; }
+.hero-line-2{ color:#3B4FE4 !important; }
+.hl{ display:inline-block; opacity:0; animation:heroLetter 1.7s var(--d) cubic-bezier(.16,1,.3,1) forwards; }
+.hero-line::after{ content:attr(data-t); position:absolute; left:0; top:0; pointer-events:none; color:transparent; -webkit-text-fill-color:transparent; background:linear-gradient(105deg, transparent 42%, var(--shine) 50%, transparent 58%) no-repeat 100% 0 / 300% 100%; -webkit-background-clip:text; background-clip:text; animation:heroShine 9s 2.3s cubic-bezier(.45,0,.25,1) infinite backwards; }
+.hero-line{ --shine:rgba(122,140,255,.95); }
+.hero-line-2{ --shine:rgba(226,231,255,.9); }
+.hero-line-2::after{ animation-delay:2.5s; }
+.hero-eyebrow{ animation:fadeIn 1.6s .1s ease-out forwards; }
+.hero-tagline{ animation-delay:1.25s; }
+.hero-cta{ animation-delay:1.45s; }
+@media (max-width:480px){ .hero-name{ font-size:17.4vw; } }
+@keyframes heroPush{ from{ transform:scale(1.05); } to{ transform:none; } }
+@keyframes heroLetter{ from{ opacity:0; filter:blur(16px); transform:translateY(.14em); } to{ opacity:1; filter:blur(0); transform:none; } }
+@keyframes heroGlow{ 0%{ opacity:0; } 40%{ opacity:1; } 100%{ opacity:.45; } }
+@keyframes heroShine{ 0%{ background-position:100% 0; } 32%,100%{ background-position:0% 0; } }
+@media (prefers-reduced-motion:reduce){ .hero-name,.hl,.hero-name::before,.hero-line::after{ animation:none; } .hl{ opacity:1; } .hero-name::before{ opacity:.45; } }
+</style>
+<style id="cursor-fix">
+body, .form-submit{ cursor:auto; }
+#cursor, #cursor-ring{ left:0; top:0; opacity:0; will-change:transform; }
+#cursor{ background:#fff; mix-blend-mode:normal; transition:width .3s, height .3s, opacity .25s; }
+#cursor-ring{ border-color:#8f9dff; transition:width .3s, height .3s, opacity .25s; }
+.has-cursor, .has-cursor *{ cursor:none !important; }
+.has-cursor #cursor{ opacity:1; }
+.has-cursor #cursor-ring{ opacity:.7; }
+.cursor-hover #cursor{ width:7px; height:7px; }
+.cursor-hover #cursor-ring{ width:56px; height:56px; }
+.has-cursor input, .has-cursor textarea{ cursor:text !important; }
+.has-cursor select{ cursor:auto !important; }
+.has-cursor.cursor-text #cursor, .has-cursor.cursor-text #cursor-ring{ opacity:0; }
+.has-cursor video:fullscreen{ cursor:auto !important; }
+</style>
+<style id="hero-title-hover">
+/* Mouse over ARKONA FACTORY: a light moves inside the letters, the nearest ones rise, the title turns slightly in depth */
+.hero-content{ perspective:1100px; }
+.hl{ position:relative; }
+.hl::after{ content:attr(data-c); position:absolute; left:0; top:0; pointer-events:none; color:transparent; -webkit-text-fill-color:transparent; background:radial-gradient(circle 1.35em at var(--lx,-9em) var(--ly,-9em), #fff 0%, var(--l1) 26%, var(--l2) 55%, transparent 100%); -webkit-background-clip:text; background-clip:text; opacity:var(--lit,0); }
+.hero-line{ --l1:#b9c3ff; --l2:rgba(84,104,255,.85); }
+.hero-line-2{ --l1:#e3e7ff; --l2:rgba(139,120,255,.75); }
+.hero-line::after{ transition:opacity .6s; }
+.hero-name.lit .hero-line::after{ opacity:0; }
+.hero-name.lit, .hero-name.lit .hl{ will-change:translate, scale, rotate; }
+.cursor-title #cursor{ width:6px; height:6px; }
+.cursor-title #cursor-ring{ width:84px; height:84px; opacity:.35; }
+</style>
+<style id="site-light">
+/* The ARKONA FACTORY cursor light, carried over to buttons, cards, panels, headings and names */
+.cw{ display:inline-block; white-space:nowrap; }
+.cl{ display:inline-block; position:relative; }
+.cl::after{ content:attr(data-c); position:absolute; left:0; top:0; pointer-events:none; color:transparent; -webkit-text-fill-color:transparent; background:radial-gradient(circle var(--lr,1.35em) at var(--lx,-9em) var(--ly,-9em), #fff 0%, var(--l1,#b9c3ff) 26%, var(--l2,rgba(84,104,255,.85)) 55%, transparent 100%); -webkit-background-clip:text; background-clip:text; opacity:var(--lit,0); }
+.section-title em, .nav-logo span, .footer-logo span, .stat-number{ --l1:#e3e7ff; --l2:rgba(139,120,255,.75); }
+.service-title, .work-title, .stat-number, .link-handle, .sr-name, .name-item, .nav-links a, .nav-logo, .footer-logo{ --lr:2.4em; }
+.btn-primary .cl::after, .btn-outline .cl::after, .form-submit .cl::after, .sr-tab .cl::after{ content:none; }
+.is-lit{ will-change:translate, scale, rotate; }
+.section-title.is-lit{ overflow:visible !important; }
+
+.btn-primary, .btn-outline, .form-submit, .stat, .contact-link{ position:relative; }
+.is-lit.service-card, .is-lit.stat, .is-lit.contact-link, .is-lit.work-card{ z-index:2; }
+
+/* Buttons stay blue under the light and glow softly */
+.btn-primary, .btn-outline, .form-submit{ transition:background .35s, color .35s, border-color .35s, opacity .8s, transform .8s; box-shadow:0 14px 44px rgba(72,88,255,calc(var(--lit,0) * .45)); }
+.btn-primary:hover, .btn-outline:hover, .form-submit:hover{ background:var(--gold); border-color:var(--gold); color:#fff; }
+.hero-cta .btn-primary:hover, .hero-cta .btn-outline:hover{ transform:none; }
+.contact-link{ transition:background .3s, padding .3s; }
+</style>
+<style id="hero-film-css">
+/* The watch film shows through the letters; a click opens it in full */
+.hero-film{ position:absolute; pointer-events:none; opacity:0; }
+.hero-film-src{ position:absolute; left:0; top:0; width:2px; height:2px; opacity:0; pointer-events:none; }
+.hero-play{ position:absolute; inset:0; z-index:3; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.hero-play:focus-visible{ outline:2px solid #8f9dff; outline-offset:10px; border-radius:8px; }
+#cursor-ring::after{ content:'PLAY'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:700 10px/1 'Archivo',sans-serif; letter-spacing:.18em; text-indent:.18em; color:#fff; opacity:0; transition:opacity .25s; }
+.has-cursor.cursor-play #cursor{ opacity:0; }
+.has-cursor.cursor-play #cursor-ring{ width:72px; height:72px; opacity:1; border-color:rgba(255,255,255,.7); background:rgba(8,8,8,.42); }
+.cursor-play #cursor-ring::after{ opacity:1; }
+.film-box{ position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(5,5,8,.94); opacity:0; visibility:hidden; transition:opacity .5s, visibility 0s .5s; }
+.film-box.open{ opacity:1; visibility:visible; transition:opacity .5s; }
+.film-box video{ width:min(1280px, 100%, calc((100vh - 120px) * 16 / 9)); aspect-ratio:16/9; background:#000; border-radius:14px; box-shadow:0 40px 120px rgba(0,0,0,.7), 0 0 90px rgba(59,79,228,.22); transform:scale(.9); transition:transform .8s cubic-bezier(.16,1,.3,1); }
+.film-box.open video{ transform:none; }
+.film-close{ position:absolute; top:20px; right:20px; width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.06); color:#fff; font-size:22px; line-height:1; cursor:pointer; transition:background .3s, border-color .3s; }
+.film-close:hover, .film-close:focus-visible{ background:#3B4FE4; border-color:#3B4FE4; }
+@media (prefers-reduced-motion:reduce){ .film-box, .film-box video{ transition:none; } }
+</style>
+<style id="photo-box-css">
+/* ARKO in the corner opens the portrait */
+.nav-logo:focus-visible, .film-close:focus-visible{ outline:1px solid #8f9dff; outline-offset:6px; border-radius:6px; }
+.film-close:focus-visible{ outline-offset:3px; border-radius:50%; }
+.photo-box{ position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(5,5,8,.9); opacity:0; visibility:hidden; transition:opacity .5s, visibility 0s .5s; }
+.photo-box.open{ opacity:1; visibility:visible; transition:opacity .5s; }
+.photo-stage{ transform:translateY(26px) scale(.94); filter:blur(14px); transition:transform 1s cubic-bezier(.16,1,.3,1), filter .8s ease-out; }
+.photo-box.open .photo-stage{ transform:none; filter:none; }
+.photo-card{ position:relative; margin:0; height:min(82vh, 860px, calc((100vw - 48px) * 16 / 9)); aspect-ratio:9/16; border-radius:18px; overflow:hidden; background:#101014; box-shadow:0 40px 120px rgba(0,0,0,.75), 0 0 90px rgba(59,79,228,.25); }
+.photo-card img{ width:100%; height:100%; object-fit:cover; display:block; }
+.photo-card::before{ content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(8,8,8,.88), rgba(8,8,8,.15) 32%, transparent 50%); }
+.photo-card figcaption{ position:absolute; left:26px; right:26px; bottom:24px; z-index:2; }
+.photo-name{ font:900 40px/1 'Archivo',sans-serif; letter-spacing:-.02em; color:#fff; --lr:2.4em; }
+.photo-role{ margin-top:10px; font:600 11px/1.6 'Archivo',sans-serif; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.72); }
+@media (prefers-reduced-motion:reduce){ .photo-box, .photo-stage{ transition:none; } }
+</style>
+<style id="logo-hint">
+/* Quiet hint that ARKO opens something: the O beats and sends out a wave every 6 seconds */
+.nav-logo > span{ display:inline-block; position:relative; margin-left:-.06em; animation:logoBeat 6s 4s ease-in-out infinite; }
+.nav-logo > span::before, .nav-logo > span::after{ content:''; position:absolute; left:50%; top:50%; width:1.05em; height:1.05em; margin:-.525em 0 0 -.525em; border-radius:50%; border:1.5px solid #7f90ff; pointer-events:none; opacity:0; animation:logoWave 6s 4s ease-out infinite; }
+.nav-logo > span::after{ animation-delay:4.35s; }
+.nav-logo:hover > span, .nav-logo:hover > span::before, .nav-logo:hover > span::after,
+.logo-seen .nav-logo > span, .logo-seen .nav-logo > span::before, .logo-seen .nav-logo > span::after{ animation:none; }
+@keyframes logoBeat{ 0%,16%,100%{ transform:none; color:var(--gold); } 3%{ transform:scale(1.2); color:#a9b5ff; } 6%{ transform:scale(1); } 9%{ transform:scale(1.13); color:#a9b5ff; } }
+@keyframes logoWave{ 0%{ transform:scale(.8); opacity:0; } 2%{ opacity:.9; } 24%,100%{ transform:scale(2.7); opacity:0; } }
+/* With a mouse, the portrait peeks out next to the cursor */
+.has-cursor.cursor-face #cursor-ring{ width:92px; height:92px; margin:62px 0 0 62px; opacity:1; border:1.5px solid rgba(160,174,255,.9); background:#101014 url(arko.jpg) -86px -78px / 212px auto no-repeat; box-shadow:0 14px 44px rgba(59,79,228,.45); transition:width .45s cubic-bezier(.16,1,.3,1), height .45s cubic-bezier(.16,1,.3,1), margin .45s cubic-bezier(.16,1,.3,1), opacity .25s; }
+@media (prefers-reduced-motion:reduce){ .nav-logo > span, .nav-logo > span::before, .nav-logo > span::after{ animation:none; } }
+</style>
+<style id="layout-fix">
+.work-tag{ color:#aab6ff; }
+#about > *, #contact > *{ min-width:0; }
+@media (max-width:480px){ .stat{ padding:28px 18px; min-width:0; } .stat-label{ letter-spacing:.1em; overflow-wrap:anywhere; } }
+/* Small-screen rules, placed last so the base styles no longer override them */
+.contact-desc{ margin-top:28px; }
+.work-overlay{ background:linear-gradient(to top, rgba(8,8,8,.94) 0%, rgba(8,8,8,.62) 26%, rgba(8,8,8,.08) 52%, transparent 70%); }
+.work-title{ overflow-wrap:break-word; }
+@media (max-width:1024px){
+  .works-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+}
+@media (max-width:768px){
+  .nav-burger{ display:flex; }
+  .nav-burger span{ display:block; }
+}
+@media (max-width:620px){
+  .works-grid{ gap:12px; }
+  .portfolio-header{ margin-bottom:40px; }
+  .work-overlay, .work-card:hover .work-overlay{ padding:14px; }
+  .work-tag{ font-size:8px; letter-spacing:.12em; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .work-title{ font-size:clamp(14px,4.1vw,20px); line-height:1.05; }
+  .work-desc, .work-arrow{ display:none; }
+}
+</style>
+<style id="edge-light">
+/* Pictures and panels stay clean: a fine glint travels along the edge, following the cursor */
+.btn-primary::after, .btn-outline::after, .form-submit::after, .sr-tab::after, .work-card::after, .service-card::after, .stat::after, .contact-link::after, .photo-card::after, #showreel .sr-card::before{
+  content:''; position:absolute; inset:0; z-index:4; padding:var(--edge,1.5px); border-radius:inherit; pointer-events:none; opacity:var(--lit,0);
+  background:radial-gradient(circle var(--reach,300px) at var(--mx,50%) var(--my,50%), #fff 0%, #b4bfff 28%, rgba(110,124,255,.55) 58%, transparent 100%), linear-gradient(rgba(150,164,255,.20), rgba(150,164,255,.20));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.btn-primary, .btn-outline, .form-submit, .sr-tab{ --reach:90px; }
+.stat, .contact-link, .service-card{ --edge:1px; --reach:260px; }
+.work-card{ box-shadow:0 26px 70px -18px rgba(66,84,240,calc(var(--lit,0) * .5)); }
+</style>
 </head>
 <body>
 <div id="cursor"></div>
 <div id="cursor-ring"></div>
 <nav id="nav">
-  <a href="#" class="nav-logo">ARK<span>O</span></a>
+  <a href="#" class="nav-logo" role="button" aria-haspopup="dialog">ARK<span>O</span></a>
   <ul class="nav-links">
     <li><a href="#about" data-en="About" data-ru="О себе">About</a></li>
     <li><a href="#services" data-en="Services" data-ru="Услуги">Services</a></li>
@@ -257,7 +408,7 @@
   <div class="hero-lines"></div>
   <div class="hero-content">
 <p class="hero-eyebrow" data-en="Creative Director · Neuro-Creator · Bali" data-ru="Креативный директор · Нейро-креатор · Бали">Creative Director · Neuro-Creator · Bali</p>
-    <h1 class="hero-name">ARKONA<br><em style="color:#3B4FE4">FACTORY</em></h1>
+    <h1 class="hero-name" aria-label="ARKONA FACTORY"><span class="hero-line" data-t="ARKONA" aria-hidden="true"><span class="hl" style="--d:0.58s">A</span><span class="hl" style="--d:0.47s">R</span><span class="hl" style="--d:0.36s;margin-right:-0.06em">K</span><span class="hl" style="--d:0.36s">O</span><span class="hl" style="--d:0.47s">N</span><span class="hl" style="--d:0.58s">A</span></span><em class="hero-line hero-line-2" data-t="FACTORY" aria-hidden="true"><span class="hl" style="--d:0.98s;margin-right:-0.055em">F</span><span class="hl" style="--d:0.87s;margin-right:-0.02em">A</span><span class="hl" style="--d:0.76s;margin-right:-0.02em">C</span><span class="hl" style="--d:0.65s;margin-right:-0.03em">T</span><span class="hl" style="--d:0.76s">O</span><span class="hl" style="--d:0.87s;margin-right:-0.02em">R</span><span class="hl" style="--d:0.98s">Y</span></em><button type="button" class="hero-play" aria-label="Play the AWI watch film"></button></h1>
 <p class="hero-tagline" data-en="<strong>Film Director · Motion Designer</strong><br>AI Creative · Art Director<br>Aerial Cinematographer" data-ru="<strong>Режиссёр · Моушн-дизайнер</strong><br>AI-креатор · Арт-директор<br>Аэросъёмка"><strong>Film Director · Motion Designer</strong><br>AI Creative · Art Director<br>Aerial Cinematographer</p>
     <div class="hero-cta">
 <a href="#portfolio" class="btn-primary" data-en="View Work" data-ru="Смотреть работы">View Work</a>
@@ -524,16 +675,35 @@
   <div class="footer-made">Bali, Indonesia</div>
 </footer>
 <script>
-  const cursor = document.getElementById('cursor');
-  const ring = document.getElementById('cursor-ring');
-  document.addEventListener('mousemove', e => {
-    cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px';
-    setTimeout(() => { ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; }, 80);
-  });
-  document.querySelectorAll('a, button').forEach(el => {
-    el.addEventListener('mouseenter', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; ring.style.width = '56px'; ring.style.height = '56px'; });
-    el.addEventListener('mouseleave', () => { cursor.style.width = '10px'; cursor.style.height = '10px'; ring.style.width = '36px'; ring.style.height = '36px'; });
-  });
+  // Custom cursor: only with a real mouse, so touch screens keep the normal behaviour
+  (function(){
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 769px)');
+    const root = document.documentElement;
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let x = 0, y = 0, rx = 0, ry = 0, raf = 0, last = 0;
+    function hide(){ root.classList.remove('has-cursor'); }
+    function place(el, px, py){ el.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0) translate(-50%,-50%)'; }
+    function follow(t){
+      const k = 1 - Math.exp(-Math.min(t - last, 50) / 70); last = t;
+      rx += (x - rx) * k; ry += (y - ry) * k;
+      place(ring, rx, ry);
+      raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.1 ? requestAnimationFrame(follow) : 0;
+    }
+    document.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || !fine.matches) { hide(); return; }
+      x = e.clientX; y = e.clientY;
+      if (!root.classList.contains('has-cursor')) { rx = x; ry = y; place(ring, x, y); root.classList.add('has-cursor'); }
+      place(cursor, x, y);
+      const t = e.target;
+      root.classList.toggle('cursor-hover', !!t.closest('a, button, .sr-card, .video-tile, .ai-lightbox-close'));
+      root.classList.toggle('cursor-text', !!t.closest('input, textarea, select'));
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(follow); }
+    });
+    root.addEventListener('mouseleave', hide);
+    window.addEventListener('blur', hide);
+    fine.addEventListener('change', hide);
+  })();
   const nav = document.getElementById('nav');
   window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 60); });
   const reveals = document.querySelectorAll('.reveal');
@@ -541,6 +711,43 @@
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
   }, { threshold: 0.12 });
   reveals.forEach(r => observer.observe(r));
+</script>
+<div class="photo-box" id="photoBox" role="dialog" aria-modal="true" aria-label="ARKO" aria-hidden="true">
+  <button type="button" class="film-close" id="photoClose" aria-label="Close">&times;</button>
+  <div class="photo-stage"><figure class="photo-card">
+    <img data-src="arko.jpg" alt="ARKO" width="1125" height="2000">
+    <figcaption><div class="photo-name">ARKO</div><div class="photo-role" data-en="Creative Director · Neuro-Creator" data-ru="Креативный директор · Нейро-креатор">Creative Director · Neuro-Creator</div></figcaption>
+  </figure></div>
+</div>
+<script id="photo-box-js">
+(function(){
+  var logo = document.querySelector('.nav-logo'), box = document.getElementById('photoBox'), closeBtn = document.getElementById('photoClose');
+  var img = box.querySelector('img');
+  function load(){ if (!img.src) img.src = img.dataset.src; }
+  function open(e){
+    e.preventDefault(); load();
+    root.classList.remove('cursor-face'); root.classList.add('logo-seen'); // opened once: the hint has done its job
+    box.classList.add('open'); box.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    closeBtn.focus({ preventScroll: true });
+  }
+  function close(){
+    if (!box.classList.contains('open')) return;
+    box.classList.remove('open'); box.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+    logo.focus({ preventScroll: true });
+  }
+  var root = document.documentElement;
+  logo.addEventListener('pointerenter', function(e){ load(); if (e.pointerType === 'mouse') root.classList.add('cursor-face'); });
+  logo.addEventListener('pointerleave', function(){ root.classList.remove('cursor-face'); });
+  logo.addEventListener('click', open);
+  logo.addEventListener('keydown', function(e){ if (e.key === ' ') open(e); });
+  closeBtn.addEventListener('click', close);
+  box.addEventListener('click', function(e){ if (!e.target.closest('.photo-card')) close(); });
+  document.addEventListener('keydown', function(e){
+    if (!box.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+  });
+})();
 </script>
 <script>
 (function(){
@@ -661,6 +868,301 @@
   if(closeBtn){ closeBtn.addEventListener('click', closeLb); }
   lb.addEventListener('click', function(e){ if(e.target===lb) closeLb(); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeLb(); });
+})();
+</script>
+<script id="hero-title-hover-js">
+(function(){
+  var title = document.querySelector('.hero-name'), box = document.querySelector('.hero-content');
+  if (!title || !box) return;
+  var ok = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var letters = Array.prototype.map.call(title.querySelectorAll('.hl'), function(el){ el.dataset.c = el.textContent; return { el: el }; });
+  var tx = 0, ty = 0, x = 0, y = 0, on = 0, power = 0, raf = 0, last = 0, W = 1, H = 1, size = 100;
+  function measure(){
+    W = title.offsetWidth; H = title.offsetHeight; size = parseFloat(getComputedStyle(title).fontSize);
+    letters.forEach(function(l){
+      var line = l.el.parentNode;
+      l.x = line.offsetLeft + l.el.offsetLeft; l.y = line.offsetTop + l.el.offsetTop;
+      l.w = l.el.offsetWidth; l.h = l.el.offsetHeight;
+    });
+  }
+  function frame(t){
+    var dt = Math.min(t - last, 50); last = t;
+    var k = 1 - Math.exp(-dt / 110), p = 1 - Math.exp(-dt / (on ? 220 : 420));
+    x += (tx - x) * k; y += (ty - y) * k; power += (on - power) * p;
+    if (!on && power < 0.004) {
+      power = 0; raf = 0; if (window.heroFilm) window.heroFilm.stop(); title.classList.remove('lit'); title.style.rotate = '';
+      letters.forEach(function(l){ l.el.style.translate = l.el.style.scale = ''; l.el.style.setProperty('--lit', 0); });
+      return;
+    }
+    // Turn towards the cursor, 6 degrees at most
+    var nx = (x / W - .5) * 2, ny = (y / H - .5) * 2, len = Math.hypot(nx, ny);
+    title.style.rotate = len > .001 ? (-ny / len) + ' ' + (nx / len) + ' 0 ' + (Math.min(len, 1) * 6 * power) + 'deg' : 'none';
+    letters.forEach(function(l){
+      var dx = x - (l.x + l.w / 2), dy = y - (l.y + l.h / 2), r = size * .95;
+      var near = Math.exp(-(dx * dx + dy * dy) / (2 * r * r)) * power;
+      l.tx = dx / size * near * 3; l.ty = -size * .055 * near; l.s = 1 + .05 * near;
+      l.el.style.translate = l.tx.toFixed(2) + 'px ' + l.ty.toFixed(2) + 'px';
+      l.el.style.scale = l.s.toFixed(4);
+      l.el.style.setProperty('--lx', (x - l.x).toFixed(1) + 'px');
+      l.el.style.setProperty('--ly', (y - l.y).toFixed(1) + 'px');
+      l.el.style.setProperty('--lit', power.toFixed(3));
+    });
+    if (window.heroFilm) window.heroFilm.draw(letters, x, y, W, H, size, power, dt);
+    raf = requestAnimationFrame(frame);
+  }
+  function leave(){ on = 0; document.documentElement.classList.remove('cursor-title'); }
+  title.addEventListener('pointermove', function(e){
+    if (e.pointerType !== 'mouse' || !ok.matches || calm.matches) return;
+    var b = box.getBoundingClientRect();
+    tx = e.clientX - b.left - title.offsetLeft; ty = e.clientY - b.top - title.offsetTop;
+    if (!on) { measure(); if (!raf) { x = tx; y = ty; } on = 1; title.classList.add('lit'); document.documentElement.classList.add('cursor-title'); }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  });
+  title.addEventListener('pointerleave', leave);
+  window.addEventListener('blur', leave);
+  window.addEventListener('resize', function(){ if (raf) measure(); });
+})();
+</script>
+<script id="site-light-js">
+(function(){
+  var ok = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var root = document.documentElement;
+  // Blocks and pictures only get light and never change shape; the depth effect is for text
+  // sel: what reacts; text: whose letters move ('' = its own); tilt in degrees; grow; pull = px towards the cursor
+  var KINDS = [
+    { sel:'.btn-primary, .btn-outline, .form-submit, .sr-tab', text:'', tilt:0, grow:0, pull:0 },
+    { sel:'.photo-card', text:'.photo-name', tilt:0, grow:0, pull:0 },
+    { sel:'.work-card', text:'.work-title', tilt:0, grow:0, pull:0 },
+    { sel:'#showreel .sr-card', text:'.sr-name', tilt:0, grow:0, pull:0 },
+    { sel:'.service-card', text:'.service-title', tilt:0, grow:0, pull:0 },
+    { sel:'.stat', text:'.stat-number', tilt:0, grow:0, pull:0 },
+    { sel:'.contact-link', text:'.link-handle', tilt:0, grow:0, pull:0 },
+    { sel:'.section-title, .form-title', text:'', tilt:5, grow:0, pull:0, title:true },
+    { sel:'.name-item, .nav-links a, .nav-logo, .footer-logo', text:'', tilt:0, grow:0, pull:0 }
+  ];
+  var items = new Map(), live = new Set(), current = null, cx = 0, cy = 0, raf = 0, last = 0, tick = 0, ringed = false;
+  var pen = document.createElement('canvas').getContext('2d');
+
+  // Split into letters without losing the font's kerning
+  function split(host){
+    var walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT), nodes = [], n;
+    while ((n = walker.nextNode())) if (n.data.trim()) nodes.push(n);
+    if (/^(H[1-6]|A|BUTTON)$/.test(host.tagName)) host.setAttribute('aria-label', host.innerText.replace(/\s+/g, ' ').trim());
+    nodes.forEach(function(node){
+      var cs = getComputedStyle(node.parentNode), frag = document.createDocumentFragment();
+      pen.font = cs.fontWeight + ' 200px ' + cs.fontFamily;
+      var up = cs.textTransform === 'uppercase', wide = function(t){ return pen.measureText(up ? t.toUpperCase() : t).width; };
+      node.data.split(/(\s+)/).forEach(function(part){
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        var word = document.createElement('span'); word.className = 'cw';
+        var chars = Array.from(part);
+        chars.forEach(function(c, i){
+          var l = document.createElement('span'); l.className = 'cl'; l.textContent = c; l.dataset.c = c;
+          if (chars[i + 1]) {
+            var k = (wide(c + chars[i + 1]) - wide(c) - wide(chars[i + 1])) / 200;
+            if (Math.abs(k) > .002) l.style.marginRight = k.toFixed(4) + 'em';
+          }
+          word.appendChild(l);
+        });
+        frag.appendChild(word);
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+  function letters(it){
+    if (it.kind.text === null) return [];
+    if (it.list && it.list.length && it.list[0].isConnected) return it.list;
+    var host = it.kind.text ? it.el.querySelector(it.kind.text) : it.el;
+    if (!host) return (it.list = []);
+    if (!host.querySelector('.cl')) split(host);
+    return (it.list = Array.prototype.slice.call(host.querySelectorAll('.cl')));
+  }
+  function find(target){
+    if (!target || !target.closest) return null;
+    for (var i = 0; i < KINDS.length; i++) {
+      var el = target.closest(KINDS[i].sel);
+      if (!el) continue;
+      var it = items.get(el);
+      if (!it) { it = { el: el, kind: KINDS[i], x: 0, y: 0, on: 0, power: 0 }; items.set(el, it); }
+      if (it.kind.title && !touches(it)) return null;
+      return it;
+    }
+    return null;
+  }
+  // Headings span the full column: react only near the letters themselves
+  function touches(it){
+    var pad = parseFloat(getComputedStyle(it.el).fontSize) * .45;
+    return letters(it).some(function(l){ var r = l.getBoundingClientRect(); return cx > r.left - pad && cx < r.right + pad && cy > r.top - pad && cy < r.bottom + pad; });
+  }
+  function choose(target){
+    var it = find(target);
+    if (it !== current) {
+      if (current) current.on = 0;
+      current = it;
+      if (it) {
+        it.on = 1; it.fresh = !live.has(it); live.add(it); letters(it);
+        it.el.classList.add('is-lit');
+        if (it.kind.tilt && it.el.parentNode.style) it.el.parentNode.style.perspective = Math.max(900, it.el.offsetWidth * 2.2) + 'px';
+      }
+      var big = !!(it && it.kind.title);
+      if (big !== ringed) { ringed = big; root.classList.toggle('cursor-title', big); }
+    }
+    if (live.size && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  function frame(t){
+    var dt = Math.min(t - last, 50); last = t;
+    // Page scrolled or the name strip moved under a still mouse
+    if (current && ++tick % 8 === 0) { var under = document.elementFromPoint(cx, cy); if (!under || !current.el.contains(under)) choose(under); }
+    var jobs = [];
+    live.forEach(function(it){
+      var r = it.el.getBoundingClientRect(), k = 1 - Math.exp(-dt / 110);
+      var px = cx - (r.left + r.width / 2), py = cy - (r.top + r.height / 2);
+      if (it.fresh) { it.x = px; it.y = py; it.fresh = false; }
+      else if (it.on) { it.x += (px - it.x) * k; it.y += (py - it.y) * k; }
+      it.power += (it.on - it.power) * (1 - Math.exp(-dt / (it.on ? 200 : 380)));
+      jobs.push({ it: it, r: r, w: it.el.offsetWidth, h: it.el.offsetHeight, ls: letters(it).map(function(l){
+        var b = l.getBoundingClientRect();
+        return { l: l, x: b.left + b.width / 2 - (r.left + r.width / 2), y: b.top + b.height / 2 - (r.top + r.height / 2) - (l._up || 0), w: l.offsetWidth, h: l.offsetHeight };
+      }) });
+    });
+    jobs.forEach(function(j){
+      var it = j.it, el = it.el, kind = it.kind, p = it.power;
+      if (!it.on && p < .004) {
+        it.power = 0; live.delete(it); el.classList.remove('is-lit');
+        el.style.rotate = el.style.scale = el.style.translate = ''; el.style.removeProperty('--lit');
+        j.ls.forEach(function(o){ o.l._up = 0; o.l.style.translate = o.l.style.scale = ''; o.l.style.removeProperty('--lit'); });
+        return;
+      }
+      var nx = it.x / (j.w / 2 || 1), ny = it.y / (j.h / 2 || 1), len = Math.hypot(nx, ny);
+      if (kind.tilt) el.style.rotate = len > .001 ? (-ny / len) + ' ' + (nx / len) + ' 0 ' + (Math.min(len, 1) * kind.tilt * p) + 'deg' : 'none';
+      if (kind.grow) el.style.scale = (1 + kind.grow * p).toFixed(4);
+      if (kind.pull) el.style.translate = (Math.max(-1, Math.min(1, nx)) * kind.pull * p).toFixed(2) + 'px ' + (Math.max(-1, Math.min(1, ny)) * kind.pull * .6 * p).toFixed(2) + 'px';
+      el.style.setProperty('--mx', (it.x + j.w / 2).toFixed(1) + 'px');
+      el.style.setProperty('--my', (it.y + j.h / 2).toFixed(1) + 'px');
+      el.style.setProperty('--lit', p.toFixed(3));
+      j.ls.forEach(function(o){
+        var dx = it.x - o.x, dy = it.y - o.y, rad = Math.max(o.h * .95, 22);
+        var near = Math.exp(-(dx * dx + dy * dy) / (2 * rad * rad)) * p;
+        var lit = Math.abs(dx) < o.h * 3 + o.w && Math.abs(dy) < o.h * 3 ? p : 0;
+        if (!lit && !o.l._lit) return;
+        o.l._lit = lit;
+        o.l._up = -Math.max(o.h * .055, 1.6) * near;
+        o.l.style.translate = '0 ' + o.l._up.toFixed(2) + 'px';
+        o.l.style.scale = (1 + .05 * near).toFixed(4);
+        o.l.style.setProperty('--lx', (dx + o.w / 2).toFixed(1) + 'px');
+        o.l.style.setProperty('--ly', (dy + o.h / 2).toFixed(1) + 'px');
+        o.l.style.setProperty('--lit', lit.toFixed(3));
+      });
+    });
+    raf = live.size ? requestAnimationFrame(frame) : 0;
+  }
+  document.addEventListener('pointermove', function(e){
+    if (e.pointerType !== 'mouse' || !ok.matches || calm.matches) return;
+    cx = e.clientX; cy = e.clientY; choose(e.target);
+  });
+  root.addEventListener('mouseleave', function(){ choose(null); });
+  window.addEventListener('blur', function(){ choose(null); });
+  // Language switch rewrites the texts: drop the old spoken labels
+  document.addEventListener('click', function(e){
+    if (e.target.closest('.lang-btn')) items.forEach(function(it){ if (it.list) { var h = it.kind.text ? it.el.querySelector(it.kind.text) : it.el; if (h && h.hasAttribute('data-en')) h.removeAttribute('aria-label'); } });
+  }, true);
+})();
+</script>
+<div class="film-box" id="filmBox" role="dialog" aria-modal="true" aria-label="AWI watch film" aria-hidden="true">
+  <button type="button" class="film-close" id="filmClose" aria-label="Close">&times;</button>
+  <video id="filmFull" controls playsinline preload="none" src="videos/awi-watch.mp4"></video>
+</div>
+<script id="hero-film-js">
+(function(){
+  var LETTERS_SRC = 'videos/awi-watch-letters.mp4';
+  var title = document.querySelector('.hero-name'), play = title && title.querySelector('.hero-play');
+  if (!play) return;
+  var root = document.documentElement, box = document.getElementById('filmBox'), full = document.getElementById('filmFull'), closeBtn = document.getElementById('filmClose');
+  var src = null, cv = null, g = null, shown = 0, PAD = 24;
+
+  // The small version loads only when a mouse reaches the first screen
+  function load(){
+    if (src) return;
+    src = document.createElement('video');
+    src.className = 'hero-film-src'; src.muted = true; src.loop = true; src.playsInline = true; src.preload = 'auto';
+    src.setAttribute('aria-hidden', 'true'); src.tabIndex = -1; src.src = LETTERS_SRC;
+    cv = document.createElement('canvas'); cv.className = 'hero-film'; cv.setAttribute('aria-hidden', 'true');
+    g = cv.getContext('2d'); title.insertBefore(src, play); title.insertBefore(cv, play);
+  }
+  document.getElementById('hero').addEventListener('pointermove', function(e){ if (e.pointerType === 'mouse') load(); });
+
+  window.heroFilm = {
+    draw: function(letters, x, y, W, H, size, power, dt){
+      if (!src || box.classList.contains('open')) return;
+      if (src.paused) src.play().catch(function(){});
+      var ready = src.readyState >= 2 && src.videoWidth;
+      shown += ((ready ? 1 : 0) - shown) * (1 - Math.exp(-dt / 180));
+      cv.style.opacity = (Math.min(1, power * 1.15) * shown).toFixed(3);
+      if (!ready) return;
+      var d = Math.min(window.devicePixelRatio || 1, 2), w = W + PAD * 2, h = H + PAD * 2;
+      if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) {
+        cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+        cv.style.left = cv.style.top = -PAD + 'px'; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      }
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+      // Letters as a stencil, each one lifted exactly like the real letter below
+      var cs = getComputedStyle(title);
+      g.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      var m = g.measureText('A'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+      function each(paint){
+        letters.forEach(function(l){
+          g.save();
+          g.translate(PAD + l.x + l.w / 2 + (l.tx || 0), PAD + l.y + l.h / 2 + (l.ty || 0)); g.scale(l.s || 1, l.s || 1);
+          paint(l.el.dataset.c, -l.w / 2, -l.h / 2 + (l.h - asc - desc) / 2 + asc);
+          g.restore();
+        });
+      }
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = '#fff';
+      each(function(c, a, b){ g.fillText(c, a, b); });
+      // The film fills the title and drifts a little against the cursor
+      g.globalCompositeOperation = 'source-in';
+      var k = Math.max(w / src.videoWidth, h / src.videoHeight) * 1.06, vw = src.videoWidth * k, vh = src.videoHeight * k;
+      var px = Math.max(0, Math.min(1, x / W)), py = Math.max(0, Math.min(1, y / H));
+      g.drawImage(src, (w - vw) * px, (h - vh) * (.25 + .5 * py), vw, vh);
+      // Lift the dark areas and keep a soft light near the cursor
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = 'rgba(120,138,255,.13)'; g.fillRect(0, 0, w, h);
+      var lg = g.createRadialGradient(PAD + x, PAD + y, 0, PAD + x, PAD + y, size * 1.5);
+      lg.addColorStop(0, 'rgba(255,255,255,.22)'); lg.addColorStop(1, 'rgba(160,175,255,0)');
+      g.fillStyle = lg; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'source-over'; g.lineWidth = 1.2; g.lineJoin = 'round'; g.strokeStyle = 'rgba(205,213,255,.62)';
+      each(function(c, a, b){ g.strokeText(c, a, b); });
+    },
+    stop: function(){ if (src) { src.pause(); cv.style.opacity = 0; shown = 0; } }
+  };
+
+  play.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') root.classList.add('cursor-play'); });
+  play.addEventListener('pointerleave', function(){ root.classList.remove('cursor-play'); });
+
+  function open(){
+    root.classList.remove('cursor-play');
+    if (src) src.pause();
+    box.classList.add('open'); box.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    try { full.currentTime = 0; } catch (e) {}
+    full.play().catch(function(){});
+    closeBtn.focus({ preventScroll: true });
+  }
+  function close(){
+    if (!box.classList.contains('open')) return;
+    full.pause(); box.classList.remove('open'); box.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+    play.focus({ preventScroll: true });
+  }
+  play.addEventListener('click', open);
+  closeBtn.addEventListener('click', close);
+  box.addEventListener('click', function(e){ if (e.target === box) close(); });
+  document.addEventListener('keydown', function(e){
+    if (!box.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === closeBtn ? full : closeBtn).focus(); }
+  });
 })();
 </script>
 </body>
