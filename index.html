@@ -918,6 +918,32 @@ body, .form-submit{ cursor:auto; }
   title.addEventListener('pointerleave', leave);
   window.addEventListener('blur', leave);
   window.addEventListener('resize', function(){ if (raf) measure(); });
+
+  // Phones and tablets have no mouse: the name appears as usual, then the watch film fades in inside the letters by itself
+  if (ok.matches || calm.matches) return;
+  var seen = true, born = performance.now(), aw = 0;
+  function auto(t){
+    raf = 0;
+    if (!seen || document.hidden) { window.heroFilm.pause(); return; }
+    raf = requestAnimationFrame(auto);
+    if (t - last < 30) return;
+    var dt = Math.min(t - last, 60); last = t;
+    if (title.offsetWidth !== aw) { measure(); aw = W; }
+    // Slow fade, only after the letters have settled and the film is really running
+    if (window.heroFilm.running() && t - born > 3200) power += (1 - power) * (1 - Math.exp(-dt / 800));
+    if (power > .01) title.classList.add('lit');
+    window.heroFilm.draw(letters, W * (.5 + .42 * Math.sin(t / 2600)), H * (.5 + .3 * Math.sin(t / 1900)), W, H, size, power, dt);
+  }
+  function wake(){ if (!raf && window.heroFilm) { last = performance.now() - 30; raf = requestAnimationFrame(auto); } }
+  function begin(){
+    if (!window.heroFilm) return;
+    window.heroFilm.load('videos/awi-watch-letters-s.mp4');
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ seen = es[es.length - 1].isIntersecting; if (seen) wake(); }).observe(title);
+    document.addEventListener('visibilitychange', wake);
+    wake();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ aw = 0; });
+  }
+  if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin);
 })();
 </script>
 <script id="site-light-js">
@@ -1077,24 +1103,30 @@ body, .form-submit{ cursor:auto; }
   var title = document.querySelector('.hero-name'), play = title && title.querySelector('.hero-play');
   if (!play) return;
   var root = document.documentElement, box = document.getElementById('filmBox'), full = document.getElementById('filmFull'), closeBtn = document.getElementById('filmClose');
-  var src = null, cv = null, g = null, shown = 0, PAD = 24, mask = document.createElement('canvas'), mg = mask.getContext('2d'), checked = false, broken = false;
+  var src = null, cv = null, g = null, shown = 0, PAD = 24, mask = document.createElement('canvas'), mg = mask.getContext('2d'), checked = false, broken = false, blocked = false;
 
-  // The small version loads only when a mouse reaches the first screen
-  function load(){
+  // Loads only when a mouse reaches the first screen; phones ask for their own lighter version
+  function load(file){
     if (src) return;
     src = document.createElement('video');
     src.className = 'hero-film-src'; src.muted = true; src.loop = true; src.playsInline = true; src.preload = 'auto';
-    src.setAttribute('aria-hidden', 'true'); src.tabIndex = -1; src.src = LETTERS_SRC;
+    src.setAttribute('aria-hidden', 'true'); src.tabIndex = -1; src.setAttribute('muted', ''); src.setAttribute('playsinline', ''); src.src = file || LETTERS_SRC;
     cv = document.createElement('canvas'); cv.className = 'hero-film'; cv.setAttribute('aria-hidden', 'true');
     g = cv.getContext('2d'); title.insertBefore(src, play); title.insertBefore(cv, play);
   }
   document.getElementById('hero').addEventListener('pointermove', function(e){ if (e.pointerType === 'mouse') load(); });
 
+  // Battery saver can refuse a film that starts by itself: the first touch lets it run
+  ['touchend', 'click', 'keydown'].forEach(function(n){ document.addEventListener(n, function(){ if (blocked) { blocked = false; if (src && !box.classList.contains('open')) src.play().catch(function(){ }); } }, { passive: true }); });
+
   window.heroFilm = {
+    load: load,
+    running: function(){ return !!src && !broken && !src.paused && src.currentTime > 0; },
+    pause: function(){ if (src) src.pause(); },
     shown: function(){ return broken ? 0 : shown; },
     draw: function(letters, x, y, W, H, size, power, dt){
       if (!src || broken || box.classList.contains('open')) return;
-      if (src.paused) src.play().catch(function(){});
+      if (src.paused && !blocked) src.play().catch(function(e){ if (e.name === 'NotAllowedError') blocked = true; });
       var ready = src.readyState >= 2 && src.videoWidth;
       shown += ((ready ? 1 : 0) - shown) * (1 - Math.exp(-dt / 180));
       cv.style.opacity = (Math.min(1, power * 1.15) * shown).toFixed(3);
