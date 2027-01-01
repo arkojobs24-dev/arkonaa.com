@@ -663,10 +663,11 @@ body, .form-submit{ cursor:auto; }
   </div>
   <div class="contact-form-side reveal" style="transition-delay:0.2s">
     <h3 class="form-title"data-en="Send a message" data-ru="Напишите сообщение">Send a message</h3>
-    <div class="form-group"><label data-en="Your Name" data-ru="Ваше имя">Your Name</label><input type="text" placeholder="How should I call you?" data-en-ph="How should I call you?" data-ru-ph="Как к вам обращаться?"></div>
-    <div class="form-group"><label data-en="Email" data-ru="Email">Email</label><input type="email" placeholder="your@email.com" data-en-ph="your@email.com" data-ru-ph="ваш@email.com"></div>
-    <div class="form-group"><label data-en="Project" data-ru="Проект">Project</label><textarea placeholder="Tell me about your project..." data-en-ph="Tell me about your project..." data-ru-ph="Расскажите о проекте..."></textarea></div>
-<button class="form-submit" data-en="Send Message →" data-ru="Отправить →">Send Message →</button>
+    <div class="form-group"><label data-en="Your Name" data-ru="Ваше имя">Your Name</label><input id="cfName" autocomplete="name" type="text" placeholder="How should I call you?" data-en-ph="How should I call you?" data-ru-ph="Как к вам обращаться?"></div>
+    <div class="form-group"><label data-en="Email" data-ru="Email">Email</label><input id="cfEmail" autocomplete="email" type="email" placeholder="your@email.com" data-en-ph="your@email.com" data-ru-ph="ваш@email.com"></div>
+    <div class="form-group"><label data-en="Project" data-ru="Проект">Project</label><textarea id="cfProject" placeholder="Tell me about your project..." data-en-ph="Tell me about your project..." data-ru-ph="Расскажите о проекте..."></textarea></div>
+<button type="button" id="cfSend" class="form-submit" data-en="Send Message →" data-ru="Отправить →">Send Message →</button>
+    <p class="form-status" id="cfStatus" role="status" aria-live="polite"></p>
   </div>
 </section>
 <footer>
@@ -1390,6 +1391,73 @@ nav.scrolled{ background:rgba(8,8,8,.95); backdrop-filter:none; -webkit-backdrop
       if (!pics[n].complete || !pics[n].naturalWidth) { pics[n].loading = 'eager'; return; }
       pics[i].classList.remove('on'); i = n; pics[i].classList.add('on');
     }, 4000);
+  });
+})();
+</script>
+
+<style id="contact-send-css">
+.form-status{ margin-top:16px; min-height:1.5em; font-size:14px; line-height:1.5; color:var(--white); }
+.form-group .is-missing{ border-color:#ff6b6b; }
+</style>
+<script id="contact-send-js">
+(function(){
+  // WhatsApp number in international format, digits only, e.g. '628123456789'.
+  // While it is empty, the button copies the message and opens the Instagram chat.
+  var WHATSAPP = '';
+  var INSTAGRAM = 'arkonafactory';
+
+  var name = document.getElementById('cfName');
+  var email = document.getElementById('cfEmail');
+  var project = document.getElementById('cfProject');
+  var status = document.getElementById('cfStatus');
+
+  // Both languages are stored so the EN / RU switch translates the status too
+  function say(en, ru){
+    status.setAttribute('data-en', en);
+    status.setAttribute('data-ru', ru);
+    status.textContent = document.documentElement.lang === 'ru' ? ru : en;
+  }
+  function copy(text){
+    var box = document.createElement('textarea'), ok = false;
+    box.value = text;
+    box.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(box);
+    box.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    box.remove();
+    return ok;
+  }
+  function open(url){
+    var w = window.open(url, '_blank');
+    if (w) w.opener = null; else window.location.href = url;
+  }
+  [name, project].forEach(function(f){
+    f.addEventListener('input', function(){ f.classList.remove('is-missing'); });
+  });
+
+  document.getElementById('cfSend').addEventListener('click', function(){
+    var missing = [name, project].filter(function(f){
+      var empty = !f.value.trim();
+      f.classList.toggle('is-missing', empty);
+      return empty;
+    });
+    if (missing.length) {
+      say('Please add your name and a few words about the project.', 'Напишите имя и пару слов о проекте.');
+      missing[0].focus();
+      return;
+    }
+    var ru = document.documentElement.lang === 'ru';
+    var text = (ru ? 'Здравствуйте, Arko! Меня зовут ' : 'Hi Arko! My name is ') + name.value.trim() + '.\n\n' + project.value.trim();
+    if (email.value.trim()) text += '\n\nEmail: ' + email.value.trim();
+
+    if (WHATSAPP) {
+      say('WhatsApp is opening. Press send there.', 'Открывается WhatsApp. Нажмите там «Отправить».');
+      open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text));
+    } else {
+      if (copy(text)) say('Message copied. Paste it into the Instagram chat and send.', 'Сообщение скопировано. Вставьте его в чат Instagram и отправьте.');
+      else say('Instagram chat is opening. Please send your message there.', 'Открывается чат Instagram. Отправьте сообщение там.');
+      open('https://ig.me/m/' + INSTAGRAM);
+    }
   });
 })();
 </script>
