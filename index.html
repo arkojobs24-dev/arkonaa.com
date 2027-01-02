@@ -470,7 +470,7 @@ body, .form-submit{ cursor:auto; }
 <a href="videos/work-touch.mp4" data-play="videos/work-touch.mp4" data-loop="videos/loop-touch.mp4" aria-haspopup="dialog" class="work-card reveal"><img class="work-img" src="touch.jpg" alt="TOUCH" loading="lazy"><div class="work-overlay"><div class="work-tag" data-en="AI Creative · Film" data-ru="AI-креатив · Кино">AI Creative · Film</div><div class="work-title">TOUCH</div><div class="work-desc" data-en="Video 002 — directed by ARKO" data-ru="Видео 002 — режиссёр ARKO">Video 002 — directed by ARKO</div></div><div class="work-arrow">→</div></a>
 <a href="videos/work-gentle-earth.mp4" data-play="videos/work-gentle-earth.mp4" data-loop="videos/loop-gentle-earth.mp4" aria-haspopup="dialog" class="work-card reveal" style="transition-delay:0.08s"><img class="work-img" src="gentle-earth-whale.jpg" alt="GENTLE EARTH" loading="lazy"><div class="work-overlay"><div class="work-tag" data-en="Concept Film" data-ru="Концепт-фильм">Concept Film</div><div class="work-title">GENTLE EARTH</div><div class="work-desc" data-en="From warm to white — AI & soul" data-ru="От тепла к свету — AI и душа">From warm to white — AI & soul</div></div><div class="work-arrow">→</div></a>
 <a href="videos/work-feather-yarn.mp4" data-play="videos/work-feather-yarn.mp4" data-loop="videos/loop-feather-yarn.mp4" aria-haspopup="dialog" class="work-card reveal" style="transition-delay:0.16s"><img class="work-img" src="feather-yarn.jpg" alt="FEATHER &amp; YARN" loading="lazy"><div class="work-overlay"><div class="work-tag" data-en="AI Creative" data-ru="AI-креатив">AI Creative</div><div class="work-title">FEATHER &amp; YARN</div><div class="work-desc" data-en="Character-driven neuro-visual" data-ru="Нейро-визуал с характером">Character-driven neuro-visual</div></div><div class="work-arrow">→</div></a>
-<a href="crystal-horse.jpg" data-photo="crystal-horse.jpg" aria-haspopup="dialog" class="work-card reveal" style="transition-delay:0.24s"><img class="work-img" src="crystal-horse.jpg" alt="GARNET" loading="lazy"><div class="work-overlay"><div class="work-tag" data-en="Art Direction" data-ru="Арт-дирекшн">Art Direction</div><div class="work-title">GARNET</div><div class="work-desc" data-en="Couture AI craft — detail study" data-ru="Кутюрный AI-крафт — детали">Couture AI craft — detail study</div></div><div class="work-arrow">→</div></a>
+<a href="videos/awi-watch.mp4" data-play="videos/awi-watch.mp4" data-loop="videos/loop-awi-watch.mp4" aria-haspopup="dialog" class="work-card reveal" style="transition-delay:0.24s"><img class="work-img" src="awi-watch-card.jpg" alt="AWI WATCH" loading="lazy"><div class="work-overlay"><div class="work-tag" data-en="Ads · Brand Film" data-ru="Реклама · Бренд-фильм">Ads · Brand Film</div><div class="work-title">AWI WATCH</div><div class="work-desc" data-en="Watches made in Armenia" data-ru="Часы, сделанные в Армении">Watches made in Armenia</div></div><div class="work-arrow">→</div></a>
 <a href="videos/work-aviator.mp4" data-play="videos/work-aviator.mp4" data-loop="videos/loop-aviator.mp4" aria-haspopup="dialog" class="work-card reveal" style="transition-delay:0.32s"><img class="work-img" src="aviator.jpg" alt="THE AVIATOR" loading="lazy"><div class="work-overlay"><div class="work-tag" data-en="Cinematic · AI" data-ru="Кино · AI">Cinematic · AI</div><div class="work-title">THE AVIATOR</div><div class="work-desc" data-en="Retro-futuristic portrait film" data-ru="Ретрофутуристичный портрет">Retro-futuristic portrait film</div></div><div class="work-arrow">→</div></a>
 <a href="videos/work-aqua-girl.mp4" data-play="videos/work-aqua-girl.mp4" data-loop="videos/loop-aqua-girl.mp4" aria-haspopup="dialog" class="work-card reveal" style="transition-delay:0.40s"><img class="work-img" src="aqua-girl.jpg" alt="AQUA GIRL" loading="lazy"><div class="work-overlay"><div class="work-tag" data-en="Fashion · AI" data-ru="Мода · AI">Fashion · AI</div><div class="work-title">AQUA GIRL</div><div class="work-desc" data-en="A gaze through water" data-ru="Взгляд сквозь воду">A gaze through water</div></div><div class="work-arrow">→</div></a>
 </div></section>
@@ -1428,41 +1428,7 @@ nav.scrolled{ background:rgba(8,8,8,.95); backdrop-filter:none; -webkit-backdrop
 .process-grid{ grid-template-columns:repeat(4,1fr); }
 @media (max-width:1024px){ #process{ padding:100px 32px; } .process-grid{ grid-template-columns:repeat(2,1fr); } }
 @media (max-width:768px){ #process{ padding:80px 24px; } .process-grid{ grid-template-columns:1fr; } }
-.still-box img{ display:block; max-width:min(92vw,620px); max-height:86vh; border-radius:14px; }
 </style>
-<div class="photo-box still-box" id="stillBox" role="dialog" aria-modal="true" aria-hidden="true">
-  <button type="button" class="film-close" id="stillClose" aria-label="Close">&times;</button>
-  <div class="photo-stage"><img alt=""></div>
-</div>
-<script id="still-box-js">
-(function(){
-  // Works that are a picture, not a film, open here instead of leaving the site
-  var box = document.getElementById('stillBox'), btn = document.getElementById('stillClose');
-  var img = box.querySelector('img'), from = null;
-  function close(){
-    if (!box.classList.contains('open')) return;
-    box.classList.remove('open'); box.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
-    from.focus({ preventScroll: true });
-  }
-  document.querySelectorAll('[data-photo]').forEach(function(card){
-    card.addEventListener('click', function(e){
-      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault(); from = card;
-      var name = card.querySelector('.work-img').alt;
-      img.src = card.dataset.photo; img.alt = name; box.setAttribute('aria-label', name);
-      box.classList.add('open'); box.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
-      btn.focus({ preventScroll: true });
-    });
-  });
-  btn.addEventListener('click', close);
-  box.addEventListener('click', function(e){ if (e.target !== img) close(); });
-  document.addEventListener('keydown', function(e){
-    if (!box.classList.contains('open')) return;
-    if (e.key === 'Escape') close();
-    if (e.key === 'Tab') { e.preventDefault(); btn.focus(); }
-  });
-})();
-</script>
 <style id="contact-send-css">
 .form-status{ margin-top:16px; min-height:1.5em; font-size:14px; line-height:1.5; color:var(--white); }
 .form-group .is-missing{ border-color:#ff6b6b; }
