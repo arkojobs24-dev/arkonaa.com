@@ -136,6 +136,7 @@
   .form-submit:hover { background: var(--gold); color: #080808; }
   footer { padding: 48px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
   .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: 0.2em; color: var(--white); }
+  a.footer-logo { text-decoration: none; padding: 12px 0; }
   .footer-logo span { color: var(--gold); }
   .footer-copy { font-size: 11px; letter-spacing: 0.15em; color: var(--faint); }
   .footer-made { font-size: 11px; letter-spacing: 0.1em; color: var(--faint); font-family: 'Space Mono', monospace; }
@@ -698,7 +699,7 @@ body, .form-submit{ cursor:auto; }
   </div>
 </section>
 <footer>
-  <div class="footer-logo">ARK<span>O</span>NA</div>
+  <a href="#hero" class="footer-logo" aria-label="ARKONA, back to top">ARK<span>O</span>NA</a>
 <div class="footer-copy" data-en="© 2027 Arko · All rights reserved" data-ru="© 2027 Arko · Все права защищены">© 2027 Arko · All rights reserved</div>
   <div class="footer-made">Bali, Indonesia</div>
 </footer>
